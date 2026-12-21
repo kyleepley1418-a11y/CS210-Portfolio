@@ -1,0 +1,79 @@
+START PROGRAM
+
+DEFINE CLASS InvestmentAccount
+    PRIVATE ATTRIBUTES:
+        m_initialInvestment AS Decimal
+        m_monthlyDeposit AS Decimal
+        m_annualInterestRate AS Decimal
+        m_numYears AS Integer
+
+    CONSTRUCTOR InvestmentAccount(t_initialInvestment, t_monthlyDeposit, t_annualInterestRate, t_numYears)
+        SET m_initialInvestment TO t_initialInvestment
+        SET m_monthlyDeposit TO t_monthlyDeposit
+        SET m_annualInterestRate TO t_annualInterestRate
+        SET m_numYears TO t_numYears
+    END CONSTRUCTOR
+
+    METHOD printReportWithoutMonthlyDeposits()
+        DISPLAY "Balance and Interest Without Additional Monthly Deposits"
+        DISPLAY horizontal divider line
+        DISPLAY column headers: "Year", "Year End Balance", "Year End Earned Interest"
+        CALL calculateAndPrintRows(0.0)
+    END METHOD
+
+    METHOD printReportWithMonthlyDeposits()
+        DISPLAY "Balance and Interest With Additional Monthly Deposits"
+        DISPLAY horizontal divider line
+        DISPLAY column headers: "Year", "Year End Balance", "Year End Earned Interest"
+        CALL calculateAndPrintRows(m_monthlyDeposit)
+    END METHOD
+
+    PRIVATE METHOD calculateAndPrintRows(t_depositAmount)
+        SET currentBalance TO m_initialInvestment
+        SET totalMonths TO m_numYears * 12
+        SET yearlyEarnedInterest TO 0.0
+
+        FOR month FROM 1 TO totalMonths
+            SET openingPlusDeposit TO currentBalance + t_depositAmount
+            CALCULATE monthlyInterest AS openingPlusDeposit * ((m_annualInterestRate / 100.0) / 12.0)
+            ADD monthlyInterest TO yearlyEarnedInterest
+            SET currentBalance TO openingPlusDeposit + monthlyInterest
+
+            IF month MODULO 12 EQUALS 0
+                CALCULATE currentYear AS month / 12
+                DISPLAY currentYear, currentBalance, yearlyEarnedInterest formatted to 2 decimal places
+                SET yearlyEarnedInterest TO 0.0
+            END IF
+        END FOR
+    END METHOD
+END CLASS
+
+START MAIN PROGRAM
+    SET continueProgram TO TRUE
+
+    WHILE continueProgram IS TRUE
+        DISPLAY Data Input banner header
+        PROMPT user for initialInvestment
+        VALIDATE initialInvestment is a positive number greater than 0
+        PROMPT user for monthlyDeposit
+        VALIDATE monthlyDeposit is a number greater than or equal to 0
+        PROMPT user for annualInterestRate
+        VALIDATE annualInterestRate is a positive number greater than 0
+        PROMPT user for numYears
+        VALIDATE numYears is a positive whole number greater than 0
+
+        DISPLAY "Press any key to continue . . ."
+        WAIT for user keystroke
+
+        CREATE userAccount OBJECT OF InvestmentAccount WITH initialInvestment, monthlyDeposit, annualInterestRate, numYears
+        CALL userAccount.printReportWithoutMonthlyDeposits()
+        CALL userAccount.printReportWithMonthlyDeposits()
+
+        PROMPT user whether to test another scenario (Y or N)
+        IF user response is 'N' OR 'n'
+            SET continueProgram TO FALSE
+        END IF
+    END WHILE
+
+    DISPLAY goodbye message
+END MAIN PROGRAM
